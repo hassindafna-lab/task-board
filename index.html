@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="page-title">Task Board</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-titles">
+    <h1 id="app-title">Task Board</h1>
+    <p id="header-line" class="header-line"></p>
+  </div>
+  <div class="header-actions">
+    <nav class="tabs">
+      <button class="tab-btn active" data-view="board" id="tab-board">Board</button>
+      <button class="tab-btn" data-view="all-tasks" id="tab-all-tasks">All Tasks</button>
+      <button class="tab-btn" data-view="stats" id="tab-stats">Statistics</button>
+    </nav>
+    <button id="settings-btn" class="icon-btn settings-btn" aria-label="Settings" title="Settings">&#9881;</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- BOARD VIEW -->
+  <section id="board-view" class="view active">
+    <div class="board" id="board">
+      <div class="column" data-status="not_started">
+        <div class="column-header">
+          <h2><span id="col-title-not_started">Hasn't Started</span><span class="column-count" id="count-not_started">0</span></h2>
+          <button class="add-task-btn" data-status="not_started" id="add-btn-not_started">+ Add task</button>
+        </div>
+        <div class="card-list" data-status="not_started"></div>
+      </div>
+      <div class="column" data-status="in_progress">
+        <div class="column-header">
+          <h2><span id="col-title-in_progress">In Progress</span><span class="column-count" id="count-in_progress">0</span></h2>
+          <button class="add-task-btn" data-status="in_progress" id="add-btn-in_progress">+ Add task</button>
+        </div>
+        <div class="card-list" data-status="in_progress"></div>
+      </div>
+      <div class="column" data-status="needs_approval">
+        <div class="column-header">
+          <h2><span id="col-title-needs_approval">Needs Approval / Hold</span><span class="column-count" id="count-needs_approval">0</span></h2>
+          <button class="add-task-btn" data-status="needs_approval" id="add-btn-needs_approval">+ Add task</button>
+        </div>
+        <div class="card-list" data-status="needs_approval"></div>
+      </div>
+      <div class="column" data-status="done">
+        <div class="column-header">
+          <h2><span id="col-title-done">Done</span><span class="column-count" id="count-done">0</span></h2>
+          <button class="add-task-btn" data-status="done" id="add-btn-done">+ Add task</button>
+        </div>
+        <div class="card-list" data-status="done"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ALL TASKS VIEW -->
+  <section id="all-tasks-view" class="view">
+    <div class="filters">
+      <input type="text" id="search-input" placeholder="Search by name or summary...">
+
+      <select id="filter-status">
+        <option value="" id="opt-all-statuses">All statuses</option>
+        <option value="not_started" id="opt-status-not_started">Hasn't Started</option>
+        <option value="in_progress" id="opt-status-in_progress">In Progress</option>
+        <option value="needs_approval" id="opt-status-needs_approval">Needs Approval / Hold</option>
+        <option value="done" id="opt-status-done">Done</option>
+      </select>
+
+      <select id="filter-priority">
+        <option value="" id="opt-all-priorities">All priorities</option>
+        <option value="low" id="opt-priority-low">Low</option>
+        <option value="medium" id="opt-priority-medium">Medium</option>
+        <option value="high" id="opt-priority-high">High</option>
+      </select>
+
+      <input type="text" id="filter-tag" placeholder="Filter by tag...">
+
+      <label class="date-filter"><span id="label-date-from">From</span> <input type="date" id="filter-date-from"></label>
+      <label class="date-filter"><span id="label-date-to">To</span> <input type="date" id="filter-date-to"></label>
+
+      <button id="clear-filters-btn">Clear filters</button>
+    </div>
+
+    <div class="table-wrap">
+      <table id="all-tasks-table">
+        <thead>
+          <tr>
+            <th data-sort="name" id="th-name">Task Name</th>
+            <th data-sort="status" id="th-status">Status</th>
+            <th data-sort="priority" id="th-priority">Priority</th>
+            <th data-sort="tags" id="th-tags">Tags</th>
+            <th data-sort="start_date" id="th-start">Start Date</th>
+            <th data-sort="due_date" id="th-due">Due Date</th>
+            <th data-sort="finished_date" id="th-finished">Finished Date</th>
+            <th data-sort="updated_at" id="th-updated">Last Updated</th>
+          </tr>
+        </thead>
+        <tbody id="all-tasks-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- STATISTICS VIEW -->
+  <section id="stats-view" class="view">
+    <div class="stats-grid" id="stats-grid"></div>
+    <div class="stats-breakdowns">
+      <div class="stats-card">
+        <h3 id="stats-breakdown-status-title">Tasks by status</h3>
+        <div id="stats-breakdown-status" class="breakdown-list"></div>
+      </div>
+      <div class="stats-card">
+        <h3 id="stats-breakdown-priority-title">Tasks by priority</h3>
+        <div id="stats-breakdown-priority" class="breakdown-list"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- TASK DETAIL / EDIT MODAL -->
+<div id="task-modal" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-title">Task</h2>
+      <button id="modal-close-btn" class="icon-btn" aria-label="Close">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="field-row">
+        <label class="grow" id="label-name">
+          Task Name
+          <input type="text" id="field-name" placeholder="What needs doing?">
+        </label>
+        <label class="emoji-field" id="label-emoji">
+          Emoji
+          <input type="text" id="field-emoji" placeholder="🚀" maxlength="8">
+        </label>
+      </div>
+
+      <label id="label-status">
+        Status
+        <select id="field-status">
+          <option value="not_started" id="opt-modal-status-not_started">Hasn't Started</option>
+          <option value="in_progress" id="opt-modal-status-in_progress">In Progress</option>
+          <option value="needs_approval" id="opt-modal-status-needs_approval">Needs Approval / Hold</option>
+          <option value="done" id="opt-modal-status-done">Done</option>
+        </select>
+      </label>
+
+      <label id="label-summary">
+        Status Summary
+        <textarea id="field-summary" rows="4" placeholder="Where does this currently stand?"></textarea>
+      </label>
+
+      <div class="field-row">
+        <label id="label-start-date">
+          Start Date
+          <input type="date" id="field-start-date">
+        </label>
+        <label id="label-due-date">
+          Due Date
+          <input type="date" id="field-due-date">
+        </label>
+      </div>
+
+      <div class="field-row">
+        <label id="label-priority">
+          Priority
+          <select id="field-priority">
+            <option value="" id="opt-modal-priority-none">None</option>
+            <option value="low" id="opt-modal-priority-low">Low</option>
+            <option value="medium" id="opt-modal-priority-medium">Medium</option>
+            <option value="high" id="opt-modal-priority-high">High</option>
+          </select>
+        </label>
+        <label id="label-tags">
+          Tags <span class="hint" id="tags-hint">(comma-separated)</span>
+          <input type="text" id="field-tags" placeholder="work, errand...">
+        </label>
+      </div>
+
+      <p class="meta-line" id="field-nudge-line"></p>
+      <p class="meta-line" id="field-finished-line"></p>
+      <p class="meta-line" id="field-meta-line"></p>
+    </div>
+
+    <div class="modal-footer">
+      <button id="delete-task-btn" class="danger-btn">Delete task</button>
+      <div class="modal-footer-right">
+        <button id="cancel-task-btn" class="secondary-btn">Cancel</button>
+        <button id="save-task-btn" class="primary-btn">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE CONFIRMATION -->
+<div id="confirm-modal" class="modal-overlay">
+  <div class="modal confirm-modal">
+    <div class="modal-body">
+      <p id="confirm-message">Delete this task? This cannot be undone.</p>
+    </div>
+    <div class="modal-footer">
+      <div class="modal-footer-right" style="margin-left:auto;">
+        <button id="confirm-cancel-btn" class="secondary-btn">Cancel</button>
+        <button id="confirm-ok-btn" class="danger-btn solid">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS PANEL -->
+<div id="settings-modal" class="modal-overlay">
+  <div class="modal settings-modal">
+    <div class="modal-header">
+      <h2 id="settings-title">Settings</h2>
+      <button id="settings-close-btn" class="icon-btn" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <label id="label-language">
+        Language
+        <select id="setting-language">
+          <option value="en">English</option>
+          <option value="es">Español</option>
+        </select>
+      </label>
+
+      <label id="label-board-name">
+        Board name / greeting
+        <input type="text" id="setting-board-name" placeholder="Welcome back — here's where things stand">
+      </label>
+
+      <label id="label-theme">
+        Theme
+        <select id="setting-theme">
+          <option value="default" id="opt-theme-default">Default (blue)</option>
+          <option value="green" id="opt-theme-green">Green</option>
+        </select>
+      </label>
+
+      <label class="checkbox-label">
+        <input type="checkbox" id="setting-celebrations" checked>
+        <span id="label-celebrations">Show completion celebration</span>
+      </label>
+    </div>
+    <div class="modal-footer">
+      <div class="modal-footer-right" style="margin-left:auto;">
+        <button id="settings-done-btn" class="primary-btn">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="confetti-layer" class="confetti-layer"></div>
+<div id="toast" class="toast"></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
